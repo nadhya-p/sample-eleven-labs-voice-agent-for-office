@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laurent & Partners — Brussels Law Firm</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <nav class="nav">
+        <div class="nav-inner">
+            <div class="logo">Laurent <span>&</span> Partners</div>
+            <ul class="nav-links">
+                <li><a href="#services">Services</a></li>
+                <li><a href="#about">About</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <div class="hero-content">
+            <h1>Trusted Legal Counsel in the Heart of Brussels</h1>
+            <p>Family law, real estate, corporate, immigration, and employment — we guide you through every step.</p>
+            <a href="#services" class="btn">Our Services</a>
+        </div>
+    </section>
+
+    <section id="services" class="services">
+        <h2>Practice Areas</h2>
+        <div class="services-grid">
+            <div class="service-card">
+                <h3>Family Law</h3>
+                <p>Divorce, custody, prenuptial agreements, and mediation.</p>
+            </div>
+            <div class="service-card">
+                <h3>Real Estate</h3>
+                <p>Property transactions, lease agreements, and co-ownership disputes.</p>
+            </div>
+            <div class="service-card">
+                <h3>Corporate</h3>
+                <p>Company formation, shareholder agreements, and M&A advisory.</p>
+            </div>
+            <div class="service-card">
+                <h3>Immigration</h3>
+                <p>Visa applications, work permits, and family reunification.</p>
+            </div>
+            <div class="service-card">
+                <h3>Employment</h3>
+                <p>Contracts, wrongful termination, and severance negotiations.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="about" class="about">
+        <h2>About Us</h2>
+        <p>Founded in Brussels, Laurent & Partners has served individuals and businesses for over 20 years. We pride ourselves on clear communication, fair pricing, and results-driven representation.</p>
+        <p>Our team speaks French, Dutch, and English — ensuring every client feels heard.</p>
+    </section>
+
+    <section id="contact" class="contact">
+        <h2>Contact</h2>
+        <div class="contact-grid">
+            <div>
+                <h3>Visit Us</h3>
+                <p>123 Rue de la Loi<br>1000 Brussels, Belgium</p>
+            </div>
+            <div>
+                <h3>Hours</h3>
+                <p>Mon–Fri: 9:00–18:00<br>Sat: 10:00–14:00 (by appointment)</p>
+            </div>
+            <div>
+                <h3>Get in Touch</h3>
+                <p>+32 2 123 45 67<br>info@example-law.be</p>
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <p>&copy; 2026 Laurent & Partners. All rights reserved.</p>
+    </footer>
+
+    <!-- ElevenLabs Conversational AI Widget -->
+    <elevenlabs-convai agent-id="agent_3001ksz1gj1qegcvqjarszdgete7" variant="full"></elevenlabs-convai>
+    <script
+        src="https://unpkg.com/@elevenlabs/convai-widget-embed@latest"
+        async
+        type="text/javascript"
+    ></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            const widget = document.querySelector("elevenlabs-convai");
+            if (widget) {
+                widget.addEventListener("elevenlabs-convai:call", (event) => {
+                    event.detail.config.clientTools = {
+                        get_current_date: () => {
+                            const now = new Date();
+                            const days = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+                            return JSON.stringify({
+                                date: now.toISOString().split("T")[0],
+                                day_of_week: days[now.getDay()],
+                                time: now.toTimeString().split(" ")[0],
+                            });
+                        },
+                    };
+                });
+            }
+        });
+    </script>
+</body>
+</html>

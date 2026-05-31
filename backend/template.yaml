@@ -1,0 +1,129 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Office Voice Agent - Backend API for calendar and appointment booking
+
+Globals:
+  Function:
+    Runtime: python3.12
+    Timeout: 10
+    MemorySize: 128
+    Environment:
+      Variables:
+        APPOINTMENTS_TABLE: !Ref AppointmentsTable
+
+Resources:
+  # API Gateway
+  Api:
+    Type: AWS::Serverless::Api
+    Properties:
+      StageName: prod
+      Cors:
+        AllowOrigin: "'*'"
+        AllowMethods: "'GET,POST,OPTIONS'"
+        AllowHeaders: "'Content-Type,Authorization'"
+      Auth:
+        DefaultAuthorizer: TokenAuthorizer
+        AddDefaultAuthorizerToCorsPreflight: false
+        Authorizers:
+          TokenAuthorizer:
+            FunctionArn: !GetAtt AuthorizerFunction.Arn
+            Identity:
+              Header: Authorization
+              ReauthorizeEvery: 300
+
+  # Secrets Manager - stores the API token
+  ApiTokenSecret:
+    Type: AWS::SecretsManager::Secret
+    Properties:
+      Name: office-agent/api-token
+      Description: Bearer token for ElevenLabs server tool authentication
+      GenerateSecretString:
+        ExcludePunctuation: true
+        PasswordLength: 48
+
+  # Lambda Authorizer
+  AuthorizerFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: functions/authorizer.handler
+      CodeUri: .
+      Environment:
+        Variables:
+          TOKEN_SECRET_ARN: !Ref ApiTokenSecret
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action: secretsmanager:GetSecretValue
+              Resource: !Ref ApiTokenSecret
+
+  # DynamoDB Tables
+  AppointmentsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: office-agent-appointments
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: date
+          AttributeType: S
+        - AttributeName: time_slot
+          AttributeType: S
+      KeySchema:
+        - AttributeName: date
+          KeyType: HASH
+        - AttributeName: time_slot
+          KeyType: RANGE
+
+  # Lambda Functions
+  CheckAvailabilityFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: functions/availability.handler
+      CodeUri: .
+      Policies:
+        - DynamoDBReadPolicy:
+            TableName: !Ref AppointmentsTable
+      Events:
+        Api:
+          Type: Api
+          Properties:
+            RestApiId: !Ref Api
+            Path: /availability
+            Method: POST
+
+  BookAppointmentFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: functions/book_appointment.handler
+      CodeUri: .
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref AppointmentsTable
+      Events:
+        Api:
+          Type: Api
+          Properties:
+            RestApiId: !Ref Api
+            Path: /appointments
+            Method: POST
+
+  # Seed function (invoke manually to populate sample data)
+  SeedDataFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: functions/seed.handler
+      CodeUri: .
+      Timeout: 30
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref AppointmentsTable
+
+Outputs:
+  ApiUrl:
+    Description: API Gateway endpoint URL
+    Value: !Sub "https://${Api}.execute-api.${AWS::Region}.amazonaws.com/prod"
+  SeedFunctionName:
+    Description: Invoke this function to seed sample data
+    Value: !Ref SeedDataFunction
+  ApiTokenSecretArn:
+    Description: Retrieve this secret value and configure it in ElevenLabs server tool headers
+    Value: !Ref ApiTokenSecret
